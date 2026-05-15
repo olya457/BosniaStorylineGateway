@@ -1,4 +1,4 @@
-package com.bosniastorylinegateway
+package com.bosnia.storyline.gateway
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
