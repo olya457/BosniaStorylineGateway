@@ -1,4 +1,4 @@
-package com.bosnia.storyline.gateway
+package com.bosnianchronicles
 
 import android.app.Application
 import com.facebook.react.PackageList
