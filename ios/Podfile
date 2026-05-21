@@ -31,5 +31,31 @@ target 'BosniaStorylineGateway' do
       :mac_catalyst_enabled => false,
       # :ccache_enabled => true
     )
+
+    # Fix fmt 11.0.2 consteval compilation error with Xcode 26.4+.
+    # See https://github.com/expo/expo/issues/44229.
+    fmt_target = installer.pods_project.targets.find { |target| target.name == 'fmt' }
+    if fmt_target
+      fmt_target.build_configurations.each do |build_config|
+        build_config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
+      end
+    end
+
+    Dir.glob(File.join(installer.sandbox.root, 'Target Support Files', 'fmt', 'fmt.*.xcconfig')).each do |xcconfig_path|
+      xcconfig = File.read(xcconfig_path)
+      patched_xcconfig = xcconfig.gsub(/^CLANG_CXX_LANGUAGE_STANDARD = .+$/, 'CLANG_CXX_LANGUAGE_STANDARD = c++17')
+      File.write(xcconfig_path, patched_xcconfig) if patched_xcconfig != xcconfig
+    end
+
+    fmt_base = File.join(installer.sandbox.pod_dir('fmt'), 'include', 'fmt', 'base.h')
+    if File.exist?(fmt_base)
+      fmt_content = File.read(fmt_base)
+      patched_fmt_content = fmt_content.gsub(/^#\s*define FMT_USE_CONSTEVAL 1$/, '#  define FMT_USE_CONSTEVAL 0')
+
+      if patched_fmt_content != fmt_content
+        File.chmod(0644, fmt_base)
+        File.write(fmt_base, patched_fmt_content)
+      end
+    end
   end
 end
